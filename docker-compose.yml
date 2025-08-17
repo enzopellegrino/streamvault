@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  streamvault:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: streamvault-selenium
+    ports:
+      - "8888:8888"  # Porta SRT
+      - "8080:8080"  # Pannello controllo web StreamVault
+      - "5904:5900"  # VNC web interface (Firefox)
+      - "4444:4444"  # Selenium Grid
+    environment:
+      - DISPLAY=:99
+      - SCRIPT_MODE=av
+    cap_add:
+      - SYS_ADMIN  # Necessario per Chrome in container
+      - NET_ADMIN  # Necessario per ExpressVPN routing
+    security_opt:
+      - seccomp:unconfined  # Rilassa restrizioni per Chrome
+    privileged: true  # Necessario per ExpressVPN
+    devices:
+      - /dev/net/tun  # Tunnel device per VPN
+    shm_size: 2gb  # Memoria condivisa per Chrome
+    restart: unless-stopped
+    
+  # Servizio opzionale per test SRT
+  srt-receiver:
+    image: alpine:latest
+    container_name: srt-test-receiver
+    command: |
+      sh -c "
+        apk add --no-cache ffmpeg &&
+        ffmpeg -f srt -i srt://streamvault:8888?mode=caller -c copy -f null -
+      "
+    depends_on:
+      - streamvault
+    profiles:
+      - test

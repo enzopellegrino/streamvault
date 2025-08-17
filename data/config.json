@@ -1,0 +1,17 @@
+{
+  "nordvpn": {
+    "token": "",
+    "auto_login": false,
+    "default_country": "United_States",
+    "killswitch": true,
+    "routing": true
+  },
+  "streamvault": {
+    "auto_start_vpn": false,
+    "default_srt_url": "srt://direct-prod-base.wyscout.com:10080"
+  },
+  "last_used": {
+    "vpn_country": "United_States",
+    "srt_url": "srt://direct-prod-base.wyscout.com:10081"
+  }
+}
