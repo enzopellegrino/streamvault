@@ -53,6 +53,7 @@ WORKDIR /app
 
 # Copia applicazione
 COPY main_pro.py /app/
+COPY improved_interface.html /app/
 COPY config/ /app/config/
 
 # Configura supervisord per gestire tutti i servizi
