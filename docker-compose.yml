@@ -2,7 +2,7 @@ version: '3.8'
 
 services:
   streamvault:
-    image: streamvault:optimized
+    image: streamvault:optimized-v2
     container_name: streamvault-pro
     ports:
       - "8888:8888"  # Porta SRT

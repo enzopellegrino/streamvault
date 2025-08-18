@@ -74,24 +74,22 @@ RUN chown -R seluser:seluser /home/seluser/.config
 RUN mkdir -p /home/seluser/.fluxbox /root/.fluxbox
 
 # Configurazione Fluxbox per streaming professionale
-RUN cat > /root/.fluxbox/init << 'EOF' && \
-    echo "session.screen0.workspaces: 1" && \
-    echo "session.screen0.toolbar.visible: false" && \
-    echo "session.screen0.tabs.enabled: false" && \
-    echo "session.screen0.slit.enabled: false" && \
-    echo "session.screen0.overlay: false" && \
-    echo "session.screen0.fullMaximization: true" && \
-    echo "session.screen0.defaultDeco: NONE" && \
-    echo "session.screen0.focusModel: ClickFocus" && \
-    echo "session.screen0.windowPlacement: RowSmartPlacement" && \
-    echo "session.screen0.rowPlacementDirection: LeftToRight" && \
-    echo "session.screen0.colPlacementDirection: TopToBottom" > /root/.fluxbox/init
+RUN echo "session.screen0.workspaces: 1" > /root/.fluxbox/init && \
+    echo "session.screen0.toolbar.visible: false" >> /root/.fluxbox/init && \
+    echo "session.screen0.tabs.enabled: false" >> /root/.fluxbox/init && \
+    echo "session.screen0.slit.enabled: false" >> /root/.fluxbox/init && \
+    echo "session.screen0.overlay: false" >> /root/.fluxbox/init && \
+    echo "session.screen0.fullMaximization: true" >> /root/.fluxbox/init && \
+    echo "session.screen0.defaultDeco: NONE" >> /root/.fluxbox/init && \
+    echo "session.screen0.focusModel: ClickFocus" >> /root/.fluxbox/init && \
+    echo "session.screen0.windowPlacement: RowSmartPlacement" >> /root/.fluxbox/init && \
+    echo "session.screen0.rowPlacementDirection: LeftToRight" >> /root/.fluxbox/init && \
+    echo "session.screen0.colPlacementDirection: TopToBottom" >> /root/.fluxbox/init
 
 # Keys per Fluxbox ottimizzato
-RUN cat > /root/.fluxbox/keys << 'EOF' && \
-    echo "OnDesktop Mouse1 :HideMenus" && \
-    echo "OnDesktop Mouse2 :RootMenu" && \
-    echo "OnDesktop Mouse3 :WorkspaceMenu" > /root/.fluxbox/keys
+RUN echo "OnDesktop Mouse1 :HideMenus" > /root/.fluxbox/keys && \
+    echo "OnDesktop Mouse2 :RootMenu" >> /root/.fluxbox/keys && \
+    echo "OnDesktop Mouse3 :WorkspaceMenu" >> /root/.fluxbox/keys
 
 # Copia configurazione anche per seluser
 RUN cp -r /root/.fluxbox/* /home/seluser/.fluxbox/ 2>/dev/null || true
