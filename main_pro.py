@@ -57,9 +57,39 @@ class ConfigManager:
                 "auto_start_vpn": False,
                 "default_srt_url": "srt://direct-prod-base.wyscout.com:10080"
             },
+            "servers": {
+                "prod-base": {
+                    "name": "Production Base",
+                    "url": "srt://direct-prod-base.wyscout.com",
+                    "channels": {
+                        "10080": "ch0",
+                        "10081": "ch1", 
+                        "10082": "ch2",
+                        "10083": "ch3"
+                    }
+                },
+                "staging": {
+                    "name": "Staging Server",
+                    "url": "srt://staging.wyscout.com",
+                    "channels": {
+                        "10080": "ch0",
+                        "10081": "ch1"
+                    }
+                }
+            },
+            "quick_links": [
+                {"name": "ESPN", "url": "https://espn.com"},
+                {"name": "CNN", "url": "https://cnn.com"},
+                {"name": "YouTube", "url": "https://youtube.com"},
+                {"name": "Netflix", "url": "https://netflix.com"},
+                {"name": "Twitch", "url": "https://twitch.tv"},
+                {"name": "Wyscout", "url": "https://wyscout.com"}
+            ],
             "last_used": {
                 "vpn_country": "United_States",
-                "srt_url": ""
+                "srt_url": "",
+                "server": "prod-base",
+                "channel": "10080"
             }
         }
     
@@ -283,7 +313,7 @@ class NordVPNManager:
             return False, f"Logout error: {str(e)}"
     
     def get_status(self):
-        """Get VPN status"""
+        """Get detailed VPN status"""
         try:
             # Ensure daemon is running
             self.ensure_daemon_running()
@@ -291,25 +321,45 @@ class NordVPNManager:
             result = subprocess.run(['nordvpn', 'status'], capture_output=True, text=True, timeout=10)
             
             if "Connected" in result.stdout:
-                # Extract location
+                # Parse detailed info from nordvpn status
                 lines = result.stdout.split('\n')
-                location = ""
-                for line in lines:
-                    if "Country:" in line:
-                        location = line.split("Country:")[1].strip()
-                        break
+                status_info = {}
                 
+                for line in lines:
+                    line = line.strip()
+                    if "Server:" in line:
+                        status_info['server'] = line.split("Server:")[1].strip()
+                    elif "Hostname:" in line:
+                        status_info['hostname'] = line.split("Hostname:")[1].strip()
+                    elif "IP:" in line:
+                        status_info['ip'] = line.split("IP:")[1].strip()
+                    elif "Country:" in line:
+                        status_info['country'] = line.split("Country:")[1].strip()
+                    elif "City:" in line:
+                        status_info['city'] = line.split("City:")[1].strip()
+                    elif "Current technology:" in line:
+                        status_info['technology'] = line.split("Current technology:")[1].strip()
+                    elif "Current protocol:" in line:
+                        status_info['protocol'] = line.split("Current protocol:")[1].strip()
+                    elif "Transfer:" in line:
+                        status_info['transfer'] = line.split("Transfer:")[1].strip()
+                    elif "Uptime:" in line:
+                        status_info['uptime'] = line.split("Uptime:")[1].strip()
+                
+                location = status_info.get('country', 'Unknown')
                 self.is_connected = True
                 self.current_location = location
-                return True, True, location
+                self.status_details = status_info
+                return True, True, location, status_info
             else:
                 self.is_connected = False
                 self.current_location = ""
-                return True, False, ""
+                self.status_details = {}
+                return True, False, "", {}
                 
         except Exception as e:
             logger.error(f"Status error: {e}")
-            return False, False, ""
+            return False, False, "", {}
 
 class AVStreamer:
     """Gestore streaming audio/video"""
@@ -453,12 +503,17 @@ class StreamVaultHandler(BaseHTTPRequestHandler):
             self.send_json_response({"success": success, "message": message})
             
         elif self.path == '/vpn/status':
-            success, connected, location = self.vpn.get_status()
-            self.send_json_response({
+            success, connected, location, details = self.vpn.get_status()
+            response = {
                 "success": success,
                 "connected": connected,
                 "location": location
-            })
+            }
+            # Add detailed info if connected
+            if connected and details:
+                response.update(details)
+            
+            self.send_json_response(response)
             
         elif self.path == '/config/clear_token':
             logout = data.get('logout', True)
@@ -478,6 +533,33 @@ class StreamVaultHandler(BaseHTTPRequestHandler):
                 self.send_json_response({"success": success, "message": f"Navigated to {url}" if success else "Navigation failed"})
             else:
                 self.send_json_response({"success": False, "message": "URL required"})
+                
+        # Configuration endpoints
+        elif self.path == '/config/get':
+            self.send_json_response({
+                "success": True,
+                "config": {
+                    "servers": self.config.get("servers", {}),
+                    "quick_links": self.config.get("quick_links", []),
+                    "last_used": self.config.get("last_used", {})
+                }
+            })
+            
+        elif self.path == '/config/save_quick_links':
+            quick_links = data.get('quick_links', [])
+            self.config.set("quick_links", quick_links)
+            self.send_json_response({"success": True, "message": "Quick links saved"})
+            
+        elif self.path == '/config/save_servers':
+            servers = data.get('servers', {})
+            self.config.set("servers", servers)
+            self.send_json_response({"success": True, "message": "Servers configuration saved"})
+            
+        elif self.path == '/config/save_last_used':
+            last_used = data.get('last_used', {})
+            for key, value in last_used.items():
+                self.config.set(f"last_used.{key}", value)
+            self.send_json_response({"success": True, "message": "Preferences saved"})
                 
         else:
             self.send_error(404)
@@ -530,7 +612,18 @@ class StreamVaultHandler(BaseHTTPRequestHandler):
             return False
     
     def get_main_page(self):
-        """Interfaccia principale professionale"""
+        """Interfaccia principale professionale con configurazione avanzata"""
+        try:
+            # Cerca il file dell'interfaccia migliorata
+            interface_path = os.path.join(os.path.dirname(__file__), 'improved_interface.html')
+            if os.path.exists(interface_path):
+                with open(interface_path, 'r', encoding='utf-8') as f:
+                    return f.read()
+            logger.warning("Improved interface file not found, using fallback")
+        except Exception as e:
+            logger.error(f"Error loading improved interface: {e}")
+        
+        # Fallback a interfaccia semplice
         return """<!DOCTYPE html>
 <html lang="it">
 <head>

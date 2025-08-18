@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreamVault Pro - Advanced Control</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0F1419; color: #ffffff; min-height: 100vh;
+        }
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            padding: 20px 0; box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .header-content {
+            max-width: 1400px; margin: 0 auto; padding: 0 20px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .logo { display: flex; align-items: center; gap: 15px; }
+        .logo-icon {
+            width: 40px; height: 40px; background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            border-radius: 10px; display: flex; align-items: center; justify-content: center;
+            font-size: 20px; font-weight: bold;
+        }
+        .logo-text { font-size: 24px; font-weight: 700; color: #ffffff; }
+        .nav-tabs {
+            display: flex; gap: 5px; background: rgba(255,255,255,0.1);
+            border-radius: 10px; padding: 5px;
+        }
+        .nav-tab {
+            padding: 12px 24px; border-radius: 8px; background: transparent;
+            color: rgba(255,255,255,0.7); border: none; cursor: pointer;
+            font-weight: 600; transition: all 0.3s ease;
+        }
+        .nav-tab.active { background: rgba(255,255,255,0.2); color: #ffffff; }
+        .nav-tab:hover { background: rgba(255,255,255,0.15); color: #ffffff; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 30px 20px; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .section-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+        }
+        .card {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 16px; padding: 25px; box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .card-title {
+            font-size: 18px; font-weight: 700; margin-bottom: 20px; color: #ffffff;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .input-group { margin-bottom: 20px; }
+        .input-label {
+            display: block; font-weight: 600; margin-bottom: 8px; color: #e5e7eb;
+        }
+        .input-field, .select-field {
+            width: 100%; padding: 12px 16px; border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 8px; background: rgba(255,255,255,0.05); color: #ffffff;
+            font-size: 14px; transition: all 0.3s ease;
+        }
+        .input-field:focus, .select-field:focus {
+            outline: none; border-color: #3b82f6; background: rgba(255,255,255,0.1);
+        }
+        .btn {
+            padding: 12px 20px; border: none; border-radius: 8px; font-weight: 600;
+            cursor: pointer; transition: all 0.3s ease; margin-right: 10px; margin-bottom: 10px;
+        }
+        .btn-primary { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: white; }
+        .btn-success { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+        .btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; }
+        .btn-secondary { background: #6b7280; color: white; }
+        .btn:hover { transform: translateY(-2px); }
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        .status-indicator {
+            width: 12px; height: 12px; border-radius: 50%; display: inline-block;
+        }
+        .status-connected { background: #10b981; box-shadow: 0 0 10px rgba(16,185,129,0.5); }
+        .status-disconnected { background: #ef4444; box-shadow: 0 0 10px rgba(239,68,68,0.5); }
+        .info-box {
+            background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.3);
+            border-radius: 8px; padding: 15px; margin-top: 15px;
+        }
+        .alert {
+            padding: 12px 16px; border-radius: 8px; margin: 10px 0; font-weight: 500;
+            display: none; animation: slideIn 0.3s ease;
+        }
+        .alert.show { display: block; }
+        .alert-success {
+            background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.4);
+            color: #10b981;
+        }
+        .alert-error {
+            background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4);
+            color: #ef4444;
+        }
+        .alert-info {
+            background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.4);
+            color: #3b82f6;
+        }
+        .alert-warning {
+            background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.4);
+            color: #f59e0b;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .status-row {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .status-row:last-child { border-bottom: none; }
+        .status-label { font-weight: 600; }
+        .status-value {
+            display: flex; align-items: center; gap: 8px; font-weight: 500;
+        }
+        .quick-link-item {
+            display: flex; align-items: center; gap: 10px; padding: 8px;
+            background: rgba(255,255,255,0.05); border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.1); margin-bottom: 10px;
+        }
+        .quick-link-item input {
+            flex: 1; background: transparent; border: none; color: white; font-size: 12px;
+        }
+        .quick-link-item input:focus { outline: none; }
+        .remove-btn {
+            background: #ef4444; color: white; border: none; border-radius: 4px;
+            width: 20px; height: 20px; font-size: 12px; cursor: pointer;
+        }
+        .server-item {
+            background: rgba(255,255,255,0.05); border-radius: 8px; padding: 15px;
+            margin-bottom: 15px; border: 1px solid rgba(255,255,255,0.1);
+        }
+        .channel-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px; margin-top: 10px;
+        }
+        .channel-item { display: flex; align-items: center; gap: 5px; font-size: 12px; }
+        .channel-item input {
+            width: 60px; padding: 4px 8px; background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2); border-radius: 4px;
+            color: white; font-size: 11px;
+        }
+        .vnc-button {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white; border: none; border-radius: 8px;
+            padding: 10px 16px; font-weight: 600; text-decoration: none;
+            display: flex; align-items: center; gap: 8px;
+            transition: all 0.3s ease; font-size: 14px;
+        }
+        .vnc-button:hover {
+            transform: translateY(-2px); color: white;
+            box-shadow: 0 4px 12px rgba(16,185,129,0.3);
+        }
+        .stream-preview-btn {
+            background: #6b7280; color: white; border: none; border-radius: 8px;
+            padding: 12px 16px; cursor: pointer; text-decoration: none;
+            display: inline-flex; align-items: center; justify-content: center;
+            transition: all 0.3s ease; font-size: 16px; font-weight: 600;
+            min-height: 48px; box-sizing: border-box;
+        }
+        .stream-preview-btn.active {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            animation: pulse 2s infinite;
+            cursor: pointer;
+        }
+        .stream-preview-btn.disabled {
+            background: #374151;
+            opacity: 0.6;
+            pointer-events: none;
+            cursor: not-allowed;
+        }
+        .stream-preview-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">🎬</div>
+                <div class="logo-text">StreamVault Pro</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 20px;">
+                <a href="http://localhost:7900" target="_blank" class="vnc-button">
+                    🖥️ View Desktop
+                </a>
+                <div class="nav-tabs">
+                    <button class="nav-tab" onclick="switchTab('config')">⚙️ Config</button>
+                    <button class="nav-tab active" onclick="switchTab('operational')">🎮 Operativo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- CONFIG TAB -->
+        <div id="config-tab" class="tab-content">
+            <div class="section-grid">
+                <!-- Quick Links Configuration -->
+                <div class="card">
+                    <div class="card-title">🔗 Quick Links Configuration</div>
+                    <div id="quickLinksMessages"></div>
+                    <div id="quick-links-container">
+                        <!-- Quick links will be loaded here -->
+                    </div>
+                    <button class="btn btn-primary" onclick="addQuickLink()">➕ Add Link</button>
+                    <button class="btn btn-success" onclick="saveQuickLinks()">💾 Save Links</button>
+                </div>
+
+                <!-- Server Configuration -->
+                <div class="card">
+                    <div class="card-title">🌐 Server Configuration</div>
+                    <div id="serversMessages"></div>
+                    <div id="servers-container">
+                        <!-- Servers will be loaded here -->
+                    </div>
+                    <button class="btn btn-primary" onclick="addServer()">➕ Add Server</button>
+                    <button class="btn btn-success" onclick="saveServers()">💾 Save Servers</button>
+                </div>
+
+                <!-- NordVPN Configuration -->
+                <div class="card">
+                    <div class="card-title">🛡️ NordVPN Configuration</div>
+                    <div id="vpnConfigMessages"></div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">Access Token</label>
+                        <input type="password" id="vpnToken" class="input-field" placeholder="Your NordVPN access token">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">Default Country</label>
+                        <select id="defaultCountry" class="select-field">
+                            <option value="United_States">United States</option>
+                            <option value="United_Kingdom">United Kingdom</option>
+                            <option value="Germany">Germany</option>
+                            <option value="France">France</option>
+                            <option value="Netherlands">Netherlands</option>
+                            <option value="Italy">Italy</option>
+                        </select>
+                    </div>
+                    
+                    <button class="btn btn-primary" onclick="saveVPNToken()">💾 Save Token</button>
+                    <button class="btn btn-danger" onclick="clearVPNToken()">🗑️ Clear Token</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- OPERATIONAL TAB -->
+        <div id="operational-tab" class="tab-content active">
+            <div class="section-grid">
+                <!-- VPN Control -->
+                <div class="card">
+                    <div class="card-title">
+                        🛡️ VPN Control
+                        <div class="status-indicator status-disconnected" id="vpnIndicator"></div>
+                    </div>
+                    
+                    <div id="vpnMessages"></div>
+                    
+                    <!-- VPN Connection Info -->
+                    <div id="vpnInfoSection" style="margin-bottom: 20px; display: none;">
+                        <div class="status-row">
+                            <span class="status-label">🌍 VPN Location</span>
+                            <div class="status-value">
+                                <span id="vpnRegionText">Not Connected</span>
+                            </div>
+                        </div>
+                        <div class="status-row">
+                            <span class="status-label">🏠 Your Real IP</span>
+                            <div class="status-value">
+                                <span id="realIpText">Detecting...</span>
+                            </div>
+                        </div>
+                        <div class="status-row">
+                            <span class="status-label">🛡️ VPN Server IP</span>
+                            <div class="status-value">
+                                <span id="vpnIpText">Not Connected</span>
+                            </div>
+                        </div>
+                        <div class="status-row">
+                            <span class="status-label">📍 VPN Server</span>
+                            <div class="status-value">
+                                <span id="apparentLocationText">Not Connected</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">Country</label>
+                        <select id="vpnCountry" class="select-field">
+                            <option value="United_States">United States</option>
+                            <option value="United_Kingdom">United Kingdom</option>
+                            <option value="Germany">Germany</option>
+                            <option value="France">France</option>
+                            <option value="Netherlands">Netherlands</option>
+                            <option value="Italy">Italy</option>
+                        </select>
+                    </div>
+                    
+                    <button class="btn btn-success" onclick="connectVPN()">🌐 Connect VPN</button>
+                    <button class="btn btn-danger" onclick="disconnectVPN()">❌ Disconnect VPN</button>
+                    <button class="btn btn-secondary" onclick="refreshVPNInfo()">🔄 Refresh Info</button>
+                </div>
+
+                <!-- Stream Control -->
+                <div class="card">
+                    <div class="card-title">
+                        🎬 Stream Control
+                        <div class="status-indicator status-disconnected" id="streamIndicator"></div>
+                    </div>
+                    
+                    <div id="streamMessages"></div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">Server</label>
+                        <select id="streamServer" class="select-field" onchange="updateChannels()">
+                            <!-- Servers will be loaded here -->
+                        </select>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">Channel</label>
+                        <select id="streamChannel" class="select-field" onchange="updateFullUrl()">
+                            <!-- Channels will be loaded here -->
+                        </select>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">Complete SRT URL</label>
+                        <input type="text" id="fullSrtUrl" class="input-field" readonly>
+                    </div>
+                    
+                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <button class="btn btn-success" onclick="startStream()">🚀 Start Stream</button>
+                        <button class="btn btn-danger" onclick="stopStream()">🛑 Stop Stream</button>
+                        <a id="streamPreviewBtn" href="#" target="_blank" class="stream-preview-btn" title="Preview Stream">
+                            ▶️
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Browser Control -->
+                <div class="card">
+                    <div class="card-title">
+                        🌐 Browser Control
+                        <div class="status-indicator status-connected" id="browserIndicator"></div>
+                    </div>
+                    
+                    <div id="browserMessages"></div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">Navigate to URL</label>
+                        <input type="text" id="browserUrl" class="input-field" placeholder="https://example.com">
+                    </div>
+                    
+                    <button class="btn btn-primary" onclick="navigateBrowser()">🚀 Navigate</button>
+                    
+                    <div style="margin-top: 20px;">
+                        <label class="input-label">Quick Links</label>
+                        <div id="operational-quick-links" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            <!-- Quick links buttons will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Status -->
+                <div class="card">
+                    <div class="card-title">📊 System Status</div>
+                    
+                    <div class="status-row">
+                        <span class="status-label">VNC Display</span>
+                        <div class="status-value">
+                            <div class="status-indicator status-connected" id="vncStatusIndicator"></div>
+                            <span id="vncStatusText">Active on :99</span>
+                        </div>
+                    </div>
+                    
+                    <div class="status-row">
+                        <span class="status-label">Stream Status</span>
+                        <div class="status-value">
+                            <div class="status-indicator status-disconnected" id="streamStatusIndicator"></div>
+                            <span id="streamStatusText">Inactive</span>
+                        </div>
+                    </div>
+                    
+                    <div class="status-row">
+                        <span class="status-label">VPN Status</span>
+                        <div class="status-value">
+                            <div class="status-indicator status-disconnected" id="vpnStatusIndicator"></div>
+                            <span id="vpnStatusText">Disconnected</span>
+                        </div>
+                    </div>
+                    
+                    <div class="status-row">
+                        <span class="status-label">Browser Control</span>
+                        <div class="status-value">
+                            <div class="status-indicator status-connected" id="browserStatusIndicator"></div>
+                            <span id="browserStatusText">Firefox Ready</span>
+                        </div>
+                    </div>
+                    
+                    <div class="info-box" style="margin-top: 20px;">
+                        <strong>Display:</strong> :99 (1920x1080)<br>
+                        <strong>Audio:</strong> PulseAudio with virtual sink<br>
+                        <strong>Browser:</strong> Firefox with automation support
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let config = {};
+        
+        // Utility functions for messages
+        function showMessage(containerId, message, type = 'info') {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} show`;
+            alertDiv.textContent = message;
+            
+            // Remove existing messages
+            container.querySelectorAll('.alert').forEach(alert => alert.remove());
+            
+            // Add new message
+            container.appendChild(alertDiv);
+            
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                alertDiv.classList.remove('show');
+                setTimeout(() => alertDiv.remove(), 300);
+            }, 5000);
+        }
+        
+        function updateStatusIndicator(indicatorId, isConnected, textId = null, text = null) {
+            const indicator = document.getElementById(indicatorId);
+            if (indicator) {
+                indicator.className = `status-indicator ${isConnected ? 'status-connected' : 'status-disconnected'}`;
+            }
+            if (textId && text) {
+                const textElement = document.getElementById(textId);
+                if (textElement) textElement.textContent = text;
+            }
+        }
+        
+        // Tab switching
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        // Load configuration
+        async function loadConfig() {
+            try {
+                const response = await fetch('/config/get', {method: 'POST'});
+                const data = await response.json();
+                if (data.success) {
+                    config = data.config;
+                    renderQuickLinks();
+                    renderServers();
+                    renderOperationalElements();
+                }
+            } catch (error) {
+                console.error('Error loading config:', error);
+                showMessage('quickLinksMessages', 'Error loading configuration', 'error');
+            }
+        }
+        
+        // Quick Links Management
+        function renderQuickLinks() {
+            const container = document.getElementById('quick-links-container');
+            const quickLinks = config.quick_links || [];
+            
+            container.innerHTML = quickLinks.map((link, index) => `
+                <div class="quick-link-item">
+                    <input type="text" placeholder="Name" value="${link.name || ''}" data-index="${index}" data-field="name">
+                    <input type="text" placeholder="URL" value="${link.url || ''}" data-index="${index}" data-field="url">
+                    <button class="remove-btn" onclick="removeQuickLink(${index})">×</button>
+                </div>
+            `).join('');
+            
+            // Add event listeners
+            container.querySelectorAll('input').forEach(input => {
+                input.addEventListener('input', updateQuickLinkData);
+            });
+        }
+        
+        function updateQuickLinkData(event) {
+            const index = parseInt(event.target.dataset.index);
+            const field = event.target.dataset.field;
+            const value = event.target.value;
+            
+            if (!config.quick_links[index]) {
+                config.quick_links[index] = {};
+            }
+            config.quick_links[index][field] = value;
+        }
+        
+        function addQuickLink() {
+            if (!config.quick_links) config.quick_links = [];
+            config.quick_links.push({name: '', url: ''});
+            renderQuickLinks();
+        }
+        
+        function removeQuickLink(index) {
+            config.quick_links.splice(index, 1);
+            renderQuickLinks();
+        }
+        
+        async function saveQuickLinks() {
+            try {
+                const response = await fetch('/config/save_quick_links', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({quick_links: config.quick_links})
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showMessage('quickLinksMessages', '✅ Quick links saved successfully!', 'success');
+                    renderOperationalQuickLinks();
+                } else {
+                    showMessage('quickLinksMessages', '❌ Failed to save quick links', 'error');
+                }
+            } catch (error) {
+                console.error('Error saving quick links:', error);
+                showMessage('quickLinksMessages', '❌ Error saving quick links', 'error');
+            }
+        }
+        
+        // Servers Management
+        function renderServers() {
+            const container = document.getElementById('servers-container');
+            const servers = config.servers || {};
+            
+            container.innerHTML = Object.entries(servers).map(([key, server]) => `
+                <div class="server-item">
+                    <div class="input-group">
+                        <label class="input-label">Server Key</label>
+                        <input type="text" value="${key}" data-server="${key}" data-field="key" onchange="updateServerData(event)">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Display Name</label>
+                        <input type="text" value="${server.name || ''}" data-server="${key}" data-field="name" onchange="updateServerData(event)">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Base URL</label>
+                        <input type="text" value="${server.url || ''}" data-server="${key}" data-field="url" onchange="updateServerData(event)">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Channels</label>
+                        <div class="channel-grid">
+                            ${Object.entries(server.channels || {}).map(([port, name]) => `
+                                <div class="channel-item">
+                                    <input type="text" value="${port}" data-server="${key}" data-channel-port="${port}" data-field="port" onchange="updateChannelData(event)">
+                                    =
+                                    <input type="text" value="${name}" data-server="${key}" data-channel-port="${port}" data-field="name" onchange="updateChannelData(event)">
+                                </div>
+                            `).join('')}
+                        </div>
+                        <button class="btn btn-secondary" onclick="addChannel('${key}')">+ Channel</button>
+                    </div>
+                    <button class="btn btn-danger" onclick="removeServer('${key}')">Remove Server</button>
+                </div>
+            `).join('');
+        }
+        
+        function updateServerData(event) {
+            const serverKey = event.target.dataset.server;
+            const field = event.target.dataset.field;
+            const value = event.target.value;
+            
+            if (field === 'key' && value !== serverKey) {
+                // Rename server key
+                config.servers[value] = config.servers[serverKey];
+                delete config.servers[serverKey];
+                renderServers();
+            } else {
+                config.servers[serverKey][field] = value;
+            }
+        }
+        
+        function updateChannelData(event) {
+            const serverKey = event.target.dataset.server;
+            const oldPort = event.target.dataset.channelPort;
+            const field = event.target.dataset.field;
+            const value = event.target.value;
+            
+            if (field === 'port' && value !== oldPort) {
+                const oldName = config.servers[serverKey].channels[oldPort];
+                delete config.servers[serverKey].channels[oldPort];
+                config.servers[serverKey].channels[value] = oldName;
+                renderServers();
+            } else if (field === 'name') {
+                config.servers[serverKey].channels[oldPort] = value;
+            }
+        }
+        
+        function addChannel(serverKey) {
+            if (!config.servers[serverKey].channels) {
+                config.servers[serverKey].channels = {};
+            }
+            const newPort = '1008' + Object.keys(config.servers[serverKey].channels).length;
+            config.servers[serverKey].channels[newPort] = 'ch' + Object.keys(config.servers[serverKey].channels).length;
+            renderServers();
+        }
+        
+        function addServer() {
+            const newKey = 'server-' + Date.now();
+            config.servers[newKey] = {
+                name: 'New Server',
+                url: 'srt://new-server.com',
+                channels: {'10080': 'ch0'}
+            };
+            renderServers();
+        }
+        
+        function removeServer(serverKey) {
+            delete config.servers[serverKey];
+            renderServers();
+        }
+        
+        async function saveServers() {
+            try {
+                const response = await fetch('/config/save_servers', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({servers: config.servers})
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showMessage('serversMessages', '✅ Servers configuration saved successfully!', 'success');
+                    renderOperationalElements();
+                } else {
+                    showMessage('serversMessages', '❌ Failed to save servers configuration', 'error');
+                }
+            } catch (error) {
+                console.error('Error saving servers:', error);
+                showMessage('serversMessages', '❌ Error saving servers configuration', 'error');
+            }
+        }
+        
+        // Operational elements
+        function renderOperationalElements() {
+            renderServerDropdown();
+            renderOperationalQuickLinks();
+        }
+        
+        function renderServerDropdown() {
+            const select = document.getElementById('streamServer');
+            const servers = config.servers || {};
+            
+            select.innerHTML = Object.entries(servers).map(([key, server]) => 
+                `<option value="${key}">${server.name}</option>`
+            ).join('');
+            
+            updateChannels();
+        }
+        
+        function updateChannels() {
+            const serverKey = document.getElementById('streamServer').value;
+            const channelSelect = document.getElementById('streamChannel');
+            
+            if (config.servers && config.servers[serverKey]) {
+                const server = config.servers[serverKey];
+                channelSelect.innerHTML = Object.entries(server.channels || {}).map(([port, name]) => 
+                    `<option value="${port}">${name} (${port})</option>`
+                ).join('');
+                
+                updateFullUrl();
+            }
+        }
+        
+        function updateFullUrl() {
+            const serverKey = document.getElementById('streamServer').value;
+            const channel = document.getElementById('streamChannel').value;
+            const urlField = document.getElementById('fullSrtUrl');
+            
+            if (config.servers && config.servers[serverKey]) {
+                const server = config.servers[serverKey];
+                urlField.value = `${server.url}:${channel}`;
+            }
+        }
+        
+        function generateStadiumUrl(srtUrl) {
+            // Convert srt://direct-prod-base.wyscout.com:10080 
+            // to stadium://srt//direct-prod-base.wyscout.com:10080?streamid=#!::r=live/livestream,m=request
+            if (srtUrl && srtUrl.startsWith('srt://')) {
+                const urlWithoutProtocol = srtUrl.replace('srt://', '');
+                return `stadium://srt//${urlWithoutProtocol}?streamid=#!::r=live/livestream,m=request`;
+            }
+            return '';
+        }
+        
+        function updateStreamPreview(isActive, srtUrl = '') {
+            const btn = document.getElementById('streamPreviewBtn');
+            const startBtn = document.querySelector('button[onclick="startStream()"]');
+            const stopBtn = document.querySelector('button[onclick="stopStream()"]');
+            
+            if (isActive && srtUrl) {
+                // STREAM ATTIVO: Play cliccabile, Start disabilitato, Stop abilitato
+                const stadiumUrl = generateStadiumUrl(srtUrl);
+                console.log('Generated Stadium URL:', stadiumUrl); // Debug
+                btn.href = stadiumUrl;
+                btn.classList.add('active');
+                btn.classList.remove('disabled');
+                btn.title = 'Preview Active Stream';
+                
+                // Remove onclick handler completely for normal link behavior
+                btn.removeAttribute('onclick');
+                btn.onclick = null;
+                
+                if (startBtn) startBtn.disabled = true;
+                if (stopBtn) stopBtn.disabled = false;
+            } else {
+                // STREAM NON ATTIVO: Play non cliccabile, Start abilitato, Stop disabilitato
+                btn.href = '#';
+                btn.classList.remove('active');
+                btn.classList.add('disabled');
+                btn.title = 'No Active Stream';
+                
+                if (startBtn) startBtn.disabled = false;
+                if (stopBtn) stopBtn.disabled = true;
+                
+                // Prevent click when inactive
+                btn.onclick = function(e) {
+                    e.preventDefault();
+                    return false;
+                };
+            }
+        }
+        
+        function renderOperationalQuickLinks() {
+            const container = document.getElementById('operational-quick-links');
+            const quickLinks = config.quick_links || [];
+            
+            container.innerHTML = quickLinks.map(link => 
+                `<button class="btn btn-secondary" onclick="navigateToSite('${link.url}')">${link.name}</button>`
+            ).join('');
+        }
+        
+        // VPN Functions
+        async function saveVPNToken() {
+            const token = document.getElementById('vpnToken').value;
+            if (!token) {
+                showMessage('vpnConfigMessages', '⚠️ Please enter a token', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/vpn/login_token', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({token: token})
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showMessage('vpnConfigMessages', '✅ VPN token saved successfully!', 'success');
+                } else {
+                    showMessage('vpnConfigMessages', '❌ ' + data.message, 'error');
+                }
+            } catch (error) {
+                console.error('Error saving token:', error);
+                showMessage('vpnConfigMessages', '❌ Error saving token', 'error');
+            }
+        }
+        
+        async function clearVPNToken() {
+            try {
+                const response = await fetch('/config/clear_token', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({logout: true})
+                });
+                const data = await response.json();
+                showMessage('vpnConfigMessages', '✅ VPN token cleared successfully', 'success');
+                document.getElementById('vpnToken').value = '';
+            } catch (error) {
+                console.error('Error clearing token:', error);
+                showMessage('vpnConfigMessages', '❌ Error clearing token', 'error');
+            }
+        }
+        
+        async function connectVPN() {
+            // Check if VPN is already connected
+            try {
+                const statusResponse = await fetch('/vpn/status', {method: 'POST'});
+                const statusData = await statusResponse.json();
+                if (statusData.success && statusData.connected) {
+                    showMessage('vpnMessages', '⚠️ VPN is already connected!', 'warning');
+                    return;
+                }
+            } catch (error) {
+                console.log('Could not check VPN status before connecting');
+            }
+            
+            const country = document.getElementById('vpnCountry').value;
+            const connectBtn = document.querySelector('button[onclick="connectVPN()"]');
+            
+            // Disable connect button while connecting
+            if (connectBtn) connectBtn.disabled = true;
+            
+            showMessage('vpnMessages', '🔄 Connecting to VPN...', 'info');
+            
+            try {
+                const response = await fetch('/vpn/connect_firefox', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({country: country})
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showMessage('vpnMessages', '✅ VPN connected successfully!', 'success');
+                } else {
+                    showMessage('vpnMessages', '❌ ' + data.message, 'error');
+                    // Re-enable button on failure
+                    if (connectBtn) connectBtn.disabled = false;
+                }
+                checkVPNStatus();
+            } catch (error) {
+                console.error('Error connecting VPN:', error);
+                showMessage('vpnMessages', '❌ Error connecting VPN', 'error');
+                // Re-enable button on error
+                if (connectBtn) connectBtn.disabled = false;
+                checkVPNStatus();
+            }
+        }
+        
+        async function disconnectVPN() {
+            const disconnectBtn = document.querySelector('button[onclick="disconnectVPN()"]');
+            
+            // Disable disconnect button while disconnecting
+            if (disconnectBtn) disconnectBtn.disabled = true;
+            
+            showMessage('vpnMessages', '🔄 Disconnecting VPN...', 'info');
+            
+            try {
+                const response = await fetch('/vpn/disconnect', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'}
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showMessage('vpnMessages', '✅ VPN disconnected successfully!', 'success');
+                } else {
+                    showMessage('vpnMessages', '❌ ' + data.message, 'error');
+                    // Re-enable button on failure
+                    if (disconnectBtn) disconnectBtn.disabled = false;
+                }
+                checkVPNStatus();
+            } catch (error) {
+                console.error('Error disconnecting VPN:', error);
+                showMessage('vpnMessages', '❌ Error disconnecting VPN', 'error');
+                // Re-enable button on error
+                if (disconnectBtn) disconnectBtn.disabled = false;
+                checkVPNStatus();
+            }
+        }
+        
+        // VPN Information Functions
+        async function getPublicIP() {
+            try {
+                // Try multiple IP services for reliability
+                const services = [
+                    'https://api.ipify.org?format=json',
+                    'https://ipapi.co/json',
+                    'https://ip-api.com/json'
+                ];
+                
+                for (const service of services) {
+                    try {
+                        const response = await fetch(service);
+                        const data = await response.json();
+                        
+                        if (service.includes('ipify')) {
+                            return {
+                                ip: data.ip,
+                                location: 'Unknown'
+                            };
+                        } else if (service.includes('ipapi')) {
+                            return {
+                                ip: data.ip,
+                                location: `${data.city || ''}, ${data.region || ''}, ${data.country_name || 'Unknown'}`
+                            };
+                        } else if (service.includes('ip-api')) {
+                            return {
+                                ip: data.query,
+                                location: `${data.city || ''}, ${data.regionName || ''}, ${data.country || 'Unknown'}`
+                            };
+                        }
+                    } catch (e) {
+                        console.log(`Failed to get IP from ${service}:`, e);
+                        continue;
+                    }
+                }
+                throw new Error('All IP services failed');
+            } catch (error) {
+                console.error('Error getting public IP:', error);
+                return {
+                    ip: 'Error',
+                    location: 'Error'
+                };
+            }
+        }
+        
+        async function updateVPNInfo(isConnected, vpnLocation = null, vpnDetails = {}) {
+            const infoSection = document.getElementById('vpnInfoSection');
+            const vpnRegionText = document.getElementById('vpnRegionText');
+            const realIpText = document.getElementById('realIpText');
+            const vpnIpText = document.getElementById('vpnIpText');
+            const apparentLocationText = document.getElementById('apparentLocationText');
+            
+            console.log('updateVPNInfo called:', { isConnected, vpnLocation, vpnDetails });
+            
+            if (isConnected && vpnDetails) {
+                infoSection.style.display = 'block';
+                
+                // Show VPN region and details
+                const location = vpnDetails.city ? 
+                    `${vpnDetails.city}, ${vpnDetails.country}` : 
+                    (vpnDetails.country || vpnLocation || 'Connected');
+                vpnRegionText.textContent = location;
+                
+                // Show VPN IP
+                vpnIpText.textContent = vpnDetails.ip || 'Not available';
+                
+                // Show server info as apparent location
+                const serverInfo = vpnDetails.server ? 
+                    `${vpnDetails.server} (${vpnDetails.hostname || 'N/A'})` : 
+                    location;
+                apparentLocationText.textContent = serverInfo;
+                
+                // For Real IP, show stored value or indicate to disconnect VPN first
+                const storedRealIP = localStorage.getItem('realIP');
+                if (storedRealIP) {
+                    realIpText.textContent = storedRealIP;
+                } else {
+                    realIpText.textContent = 'Disconnect VPN to detect';
+                }
+                
+                // Show additional VPN info in console
+                if (vpnDetails.technology) {
+                    console.log(`VPN Tech: ${vpnDetails.technology}, Protocol: ${vpnDetails.protocol}`);
+                }
+                if (vpnDetails.uptime) {
+                    console.log(`VPN Uptime: ${vpnDetails.uptime}`);
+                }
+                
+            } else {
+                // When VPN is disconnected, get and store the real IP
+                const ipInfo = await getPublicIP();
+                console.log('Real IP when VPN disconnected:', ipInfo);
+                localStorage.setItem('realIP', ipInfo.ip);
+                localStorage.setItem('realLocation', ipInfo.location);
+                
+                // Hide the VPN info section when disconnected
+                infoSection.style.display = 'none';
+                
+                // Reset all fields
+                vpnRegionText.textContent = 'Not Connected';
+                vpnIpText.textContent = 'Not Connected';
+                realIpText.textContent = ipInfo.ip;
+                apparentLocationText.textContent = ipInfo.location;
+            }
+        }
+        
+        async function refreshVPNInfo() {
+            showMessage('vpnMessages', '🔄 Refreshing VPN info...', 'info');
+            
+            try {
+                const response = await fetch('/vpn/status', {method: 'POST'});
+                const data = await response.json();
+                
+                const isConnected = data.success && data.connected;
+                await updateVPNInfo(isConnected, data.location, data);
+                
+                showMessage('vpnMessages', '✅ VPN info refreshed!', 'success');
+            } catch (error) {
+                console.error('Error refreshing VPN info:', error);
+                showMessage('vpnMessages', '❌ Error refreshing VPN info', 'error');
+            }
+        }
+        
+        // Stream Functions
+        async function startStream() {
+            // Check if stream is already running
+            const currentStatus = await checkStreamStatus();
+            if (currentStatus && currentStatus.running) {
+                showMessage('streamMessages', '⚠️ Stream is already running!', 'warning');
+                return;
+            }
+            
+            updateFullUrl();
+            const srtUrl = document.getElementById('fullSrtUrl').value;
+            
+            // Disable start button while starting
+            const startBtn = document.querySelector('button[onclick="startStream()"]');
+            startBtn.disabled = true;
+            
+            showMessage('streamMessages', '🔄 Starting stream...', 'info');
+            
+            try {
+                const response = await fetch('/start', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({srt_url: srtUrl})
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showMessage('streamMessages', '✅ Stream started successfully!', 'success');
+                    // Show preview immediately with current URL
+                    updateStreamPreview(true, srtUrl);
+                    // Wait a moment then check actual status
+                    setTimeout(checkStreamStatus, 2000);
+                } else {
+                    showMessage('streamMessages', '❌ Failed to start stream', 'error');
+                    updateStreamPreview(false);
+                    checkStreamStatus();
+                    // Re-enable start button on failure
+                    startBtn.disabled = false;
+                }
+            } catch (error) {
+                console.error('Error starting stream:', error);
+                showMessage('streamMessages', '❌ Error starting stream', 'error');
+                updateStreamPreview(false);
+                checkStreamStatus();
+                // Re-enable start button on error
+                startBtn.disabled = false;
+            }
+        }
+        
+        async function stopStream() {
+            showMessage('streamMessages', '🔄 Stopping stream...', 'info');
+            
+            try {
+                const response = await fetch('/stop', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'}
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showMessage('streamMessages', '✅ Stream stopped successfully!', 'success');
+                    // Hide preview immediately
+                    updateStreamPreview(false);
+                    // Wait a moment then check actual status
+                    setTimeout(checkStreamStatus, 2000);
+                } else {
+                    showMessage('streamMessages', '❌ Failed to stop stream', 'error');
+                    checkStreamStatus();
+                }
+            } catch (error) {
+                console.error('Error stopping stream:', error);
+                showMessage('streamMessages', '❌ Error stopping stream', 'error');
+                checkStreamStatus();
+            }
+        }
+        
+        // Browser Functions
+        async function navigateBrowser() {
+            const url = document.getElementById('browserUrl').value;
+            if (!url) {
+                showMessage('browserMessages', '⚠️ Please enter a URL', 'error');
+                return;
+            }
+            
+            showMessage('browserMessages', '🔄 Navigating browser...', 'info');
+            
+            try {
+                const response = await fetch('/browser/navigate', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({url: url})
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showMessage('browserMessages', '✅ Navigation successful!', 'success');
+                } else {
+                    showMessage('browserMessages', '❌ ' + data.message, 'error');
+                }
+            } catch (error) {
+                console.error('Error navigating browser:', error);
+                showMessage('browserMessages', '❌ Error navigating browser', 'error');
+            }
+        }
+        
+        function navigateToSite(url) {
+            document.getElementById('browserUrl').value = url;
+            navigateBrowser();
+        }
+        
+        // Status Functions
+        async function checkVPNStatus() {
+            try {
+                const response = await fetch('/vpn/status', {method: 'POST'});
+                const data = await response.json();
+                
+                const connectBtn = document.querySelector('button[onclick="connectVPN()"]');
+                const disconnectBtn = document.querySelector('button[onclick="disconnectVPN()"]');
+                
+                if (data.success && data.connected) {
+                    updateStatusIndicator('vpnIndicator', true);
+                    updateStatusIndicator('vpnStatusIndicator', true, 'vpnStatusText', `Connected: ${data.location || 'Unknown'}`);
+                    
+                    // VPN CONNESSA: Connect disabilitato, Disconnect abilitato
+                    if (connectBtn) connectBtn.disabled = true;
+                    if (disconnectBtn) disconnectBtn.disabled = false;
+                    
+                    // Update VPN info display with detailed data
+                    await updateVPNInfo(true, data.location, data);
+                } else {
+                    updateStatusIndicator('vpnIndicator', false);
+                    updateStatusIndicator('vpnStatusIndicator', false, 'vpnStatusText', 'Disconnected');
+                    
+                    // VPN DISCONNESSA: Connect abilitato, Disconnect disabilitato
+                    if (connectBtn) connectBtn.disabled = false;
+                    if (disconnectBtn) disconnectBtn.disabled = true;
+                    
+                    // Update VPN info display
+                    await updateVPNInfo(false);
+                    // Update VPN info display
+                    await updateVPNInfo(false);
+                }
+            } catch (error) {
+                console.error('Error checking VPN status:', error);
+                updateStatusIndicator('vpnIndicator', false);
+                updateStatusIndicator('vpnStatusIndicator', false, 'vpnStatusText', 'Error checking status');
+                
+                // Errore: Connect abilitato, Disconnect disabilitato
+                const connectBtn = document.querySelector('button[onclick="connectVPN()"]');
+                const disconnectBtn = document.querySelector('button[onclick="disconnectVPN()"]');
+                if (connectBtn) connectBtn.disabled = false;
+                if (disconnectBtn) disconnectBtn.disabled = true;
+                
+                // Update VPN info display for error state
+                await updateVPNInfo(false);
+            }
+        }
+        
+        async function checkStreamStatus() {
+            try {
+                const response = await fetch('/status');
+                const data = await response.json();
+                
+                // Update stream status indicators
+                if (data.stream_active) {
+                    updateStatusIndicator('streamIndicator', true);
+                    updateStatusIndicator('streamStatusIndicator', true, 'streamStatusText', `Active: ${data.srt_url || 'Unknown URL'}`);
+                    // Show preview button when stream is active
+                    updateStreamPreview(true, data.srt_url);
+                } else {
+                    updateStatusIndicator('streamIndicator', false);
+                    updateStatusIndicator('streamStatusIndicator', false, 'streamStatusText', 'Inactive');
+                    // Hide preview button when stream is inactive
+                    updateStreamPreview(false);
+                }
+                
+                // Update other system status
+                updateStatusIndicator('vncStatusIndicator', data.vnc_display, 'vncStatusText', data.vnc_display ? 'Active on :99' : 'Offline');
+                updateStatusIndicator('browserStatusIndicator', true, 'browserStatusText', 'Firefox Ready');
+                
+                return {running: data.stream_active, srt_url: data.srt_url};
+                
+            } catch (error) {
+                console.error('Error checking stream status:', error);
+                updateStatusIndicator('streamIndicator', false);
+                updateStatusIndicator('streamStatusIndicator', false, 'streamStatusText', 'Error checking status');
+                updateStreamPreview(false);
+                return {running: false, srt_url: null};
+            }
+        }
+        
+        // Initialize Real IP storage
+        async function initializeRealIP() {
+            // Only store real IP if not already stored
+            if (!localStorage.getItem('realIP')) {
+                try {
+                    const ipInfo = await getPublicIP();
+                    localStorage.setItem('realIP', ipInfo.ip);
+                    localStorage.setItem('realLocation', ipInfo.location);
+                    console.log('Stored initial real IP:', ipInfo.ip);
+                } catch (error) {
+                    console.error('Failed to initialize real IP:', error);
+                }
+            }
+        }
+        
+        // Initialize page
+        function initializePage() {
+            loadConfig();
+            
+            // Store real IP if not already stored and VPN is not connected
+            initializeRealIP();
+            
+            checkVPNStatus();
+            checkStreamStatus(); // Check stream status on load
+            
+            // Initialize button states (stream not active by default)
+            const stopBtn = document.querySelector('button[onclick="stopStream()"]');
+            if (stopBtn) stopBtn.disabled = true;
+            updateStreamPreview(false); // This will also set correct button states
+            
+            // Initialize VPN button states (VPN disconnected by default)
+            const disconnectVpnBtn = document.querySelector('button[onclick="disconnectVPN()"]');
+            if (disconnectVpnBtn) disconnectVpnBtn.disabled = true;
+            
+            // Initialize status indicators
+            updateStatusIndicator('vncStatusIndicator', true, 'vncStatusText', 'Active on :99');
+            updateStatusIndicator('browserStatusIndicator', true, 'browserStatusText', 'Firefox Ready');
+            
+            // Initialize default config if empty
+            if (!config.servers || Object.keys(config.servers).length === 0) {
+                config.servers = {
+                    "prod-base": {
+                        "name": "Production Base",
+                        "url": "srt://direct-prod-base.wyscout.com",
+                        "channels": {
+                            "10080": "ch0",
+                            "10081": "ch1", 
+                            "10082": "ch2",
+                            "10083": "ch3"
+                        }
+                    }
+                };
+                renderServers();
+                renderOperationalElements();
+            }
+            
+            if (!config.quick_links || config.quick_links.length === 0) {
+                config.quick_links = [
+                    {"name": "ESPN", "url": "https://espn.com"},
+                    {"name": "CNN", "url": "https://cnn.com"},
+                    {"name": "YouTube", "url": "https://youtube.com"},
+                    {"name": "Netflix", "url": "https://netflix.com"},
+                    {"name": "Twitch", "url": "https://twitch.tv"},
+                    {"name": "Wyscout", "url": "https://wyscout.com"}
+                ];
+                renderQuickLinks();
+                renderOperationalQuickLinks();
+            }
+            
+            // Set up periodic status checks
+            setInterval(() => {
+                checkVPNStatus();
+                checkStreamStatus(); // Check stream status every 10 seconds
+            }, 10000);
+        }
+        
+        document.addEventListener('DOMContentLoaded', initializePage);
+    </script>
+</body>
+</html>
