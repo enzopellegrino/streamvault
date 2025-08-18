@@ -1,6 +1,6 @@
 {
   "nordvpn": {
-    "token": "e9f2abc3610f587dae6c8def96f14660bc8b0bd0c696c23c8751a8ca0b5c3ac3",
+    "token": "YOUR_NORDVPN_TOKEN_HERE",
     "auto_login": true,
     "default_country": "United_States",
     "killswitch": true,
@@ -8,10 +8,10 @@
   },
   "streamvault": {
     "auto_start_vpn": false,
-    "default_srt_url": "srt://direct-prod-base.wyscout.com:10080"
+    "default_srt_url": "srt://your-streaming-url-here"
   },
   "last_used": {
     "vpn_country": "United_States",
-    "srt_url": "srt://direct-prod-base.wyscout.com:10080"
+    "srt_url": "srt://your-streaming-url-here"
   }
 }

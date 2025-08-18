@@ -26,6 +26,7 @@ services:
     volumes:
       - ./data:/app/data  # Dati persistenti StreamVault
       - ./nordvpn-data:/var/lib/nordvpn  # Dati persistenti NordVPN (token, config)
+      - ./firefox-data:/home/seluser/.mozilla  # Dati persistenti Firefox (profilo, cronologia, cookie)
       - ./nordvpn-data:/home/seluser/.config/nordvpn  # Config utente NordVPN
     
   # Servizio opzionale per test SRT

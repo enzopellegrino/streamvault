@@ -471,6 +471,14 @@ class StreamVaultHandler(BaseHTTPRequestHandler):
             self.config.set("nordvpn.auto_login", False)
             self.send_json_response({"success": True, "message": "Token cleared (preserved for reuse)"})
             
+        elif self.path == '/browser/navigate':
+            url = data.get('url', '')
+            if url:
+                success = self.navigate_firefox(url)
+                self.send_json_response({"success": success, "message": f"Navigated to {url}" if success else "Navigation failed"})
+            else:
+                self.send_json_response({"success": False, "message": "URL required"})
+                
         else:
             self.send_error(404)
     
@@ -480,6 +488,46 @@ class StreamVaultHandler(BaseHTTPRequestHandler):
         self.send_header('Content-type', 'application/json')
         self.end_headers()
         self.wfile.write(json.dumps(data).encode('utf-8'))
+    
+    def navigate_firefox(self, url):
+        """Naviga Firefox verso un nuovo URL usando xdotool"""
+        try:
+            import subprocess
+            import time
+            
+            # Usa xdotool per controllare Firefox esistente
+            commands = [
+                # Attiva Firefox
+                ['xdotool', 'search', '--name', 'firefox', 'windowactivate'],
+                # Aspetta un po'
+                ['sleep', '1'],
+                # Seleziona tutto nella barra indirizzi
+                ['xdotool', 'key', 'ctrl+l'],
+                # Aspetta un po'
+                ['sleep', '0.5'],
+                # Digita il nuovo URL
+                ['xdotool', 'type', '--delay', '50', url],
+                # Premi Invio
+                ['xdotool', 'key', 'Return']
+            ]
+            
+            # Esegui i comandi nell'ambiente del container
+            for cmd in commands:
+                result = subprocess.run(
+                    cmd,
+                    env=dict(os.environ, DISPLAY=':99'),
+                    capture_output=True,
+                    text=True
+                )
+                if result.returncode != 0 and cmd[0] != 'sleep':
+                    logger.warning(f"Command failed: {' '.join(cmd)} - {result.stderr}")
+            
+            logger.info(f"🌐 Firefox navigated to: {url}")
+            return True
+            
+        except Exception as e:
+            logger.error(f"❌ Navigation failed: {e}")
+            return False
     
     def get_main_page(self):
         """Interfaccia principale professionale"""
@@ -622,6 +670,24 @@ class StreamVaultHandler(BaseHTTPRequestHandler):
         .btn-danger {
             background: linear-gradient(45deg, #ef4444, #dc2626);
             box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        }
+        .btn-primary {
+            background: linear-gradient(45deg, #3b82f6, #2563eb);
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: linear-gradient(45deg, #6b7280, #4b5563);
+            color: white;
+            transition: all 0.3s;
+        }
+        .btn-small:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(107, 114, 128, 0.3);
         }
         .input-group {
             margin: 20px 0;
@@ -768,6 +834,38 @@ class StreamVaultHandler(BaseHTTPRequestHandler):
                 <strong>VNC Access:</strong><br>
                 <a href="http://localhost:7900" target="_blank" style="color: #3b82f6;">localhost:7900</a> (noVNC Web Interface)<br>
                 <a href="vnc://localhost:5904" target="_blank" style="color: #3b82f6;">vnc://localhost:5904</a> (VNC Client)
+            </div>
+        </div>
+
+        <!-- Browser Control Card -->
+        <div class="card">
+            <div class="card-title">
+                🌐 Browser Control
+                <div class="status-indicator status-connected" id="browserIndicator"></div>
+            </div>
+            
+            <div class="input-group">
+                <label class="input-label">Navigate to URL</label>
+                <input type="text" id="browserUrl" class="input-field" 
+                       value="https://espn.com" 
+                       placeholder="https://example.com">
+            </div>
+            
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="navigateBrowser()">
+                    🚀 Navigate
+                </button>
+            </div>
+            
+            <div class="quick-links" style="margin-top: 15px;">
+                <label class="input-label">Quick Links</label>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn-small" onclick="navigateToSite('https://espn.com')">ESPN</button>
+                    <button class="btn-small" onclick="navigateToSite('https://cnn.com')">CNN</button>
+                    <button class="btn-small" onclick="navigateToSite('https://youtube.com')">YouTube</button>
+                    <button class="btn-small" onclick="navigateToSite('https://netflix.com')">Netflix</button>
+                    <button class="btn-small" onclick="navigateToSite('https://twitch.tv')">Twitch</button>
+                </div>
             </div>
         </div>
 
@@ -985,7 +1083,46 @@ class StreamVaultHandler(BaseHTTPRequestHandler):
         function hideIPSection() {
             document.getElementById('ipSection').style.display = 'none';
         }
+
+        function navigateBrowser() {
+            const url = document.getElementById('browserUrl').value;
+            if (!url) {
+                showNotification('Please enter a URL', 'error');
+                return;
+            }
+            
+            // Add https:// if not present
+            let formattedUrl = url;
+            if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                formattedUrl = 'https://' + url;
+            }
+            
+            fetch('/browser/navigate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url: formattedUrl })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('✅ Browser navigated to: ' + formattedUrl, 'success');
+                    document.getElementById('browserIndicator').className = 'status-indicator status-connected';
+                } else {
+                    showNotification('❌ Navigation failed: ' + data.message, 'error');
+                    document.getElementById('browserIndicator').className = 'status-indicator status-disconnected';
+                }
+            })
+            .catch(error => {
+                showNotification('❌ Navigation error: ' + error, 'error');
+                document.getElementById('browserIndicator').className = 'status-indicator status-disconnected';
+            });
+        }
         
+        function navigateToSite(url) {
+            document.getElementById('browserUrl').value = url;
+            navigateBrowser();
+        }
+
         function clearSavedToken() {
             if (confirm('Are you sure you want to clear the saved token?')) {
                 fetch('/config/clear_token', {

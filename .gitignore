@@ -56,3 +56,30 @@ Thumbs.db
 # Configuration overrides
 config/local.conf
 config/production.conf
+
+# StreamVault specific data directories
+firefox-data/
+data/config.json
+nordvpn-data/
+
+# VPN configurations and credentials
+*.ovpn
+vpn_credentials.txt
+nordvpn_credentials.txt
+expressvpn_credentials.txt
+
+# Runtime files
+*.pid
+*.sock
+*.socket
+
+# Media output
+screenshots/
+recordings/
+*.mp4
+*.avi
+*.mkv
+*.webm
+
+# Container volumes and mounts
+volumes/

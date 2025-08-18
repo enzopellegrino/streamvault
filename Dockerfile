@@ -34,6 +34,7 @@ RUN apt-get update && apt-get install -y \
     fluxbox \
     novnc \
     websockify \
+    xdotool \
     && rm -rf /var/lib/apt/lists/*
 
 # Copia script di installazione NordVPN
@@ -96,7 +97,7 @@ RUN cp -r /root/.fluxbox/* /home/seluser/.fluxbox/ 2>/dev/null || true
 RUN chown -R seluser:seluser /home/seluser/.fluxbox
 
 # Volume per dati persistenti
-VOLUME ["/app/data", "/var/lib/nordvpn", "/home/seluser/.config/nordvpn"]
+VOLUME ["/app/data", "/var/lib/nordvpn", "/home/seluser/.config/nordvpn", "/home/seluser/.mozilla"]
 
 # Espone porte
 EXPOSE 8080 5900 7900 4444
