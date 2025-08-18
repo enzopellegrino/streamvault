@@ -182,9 +182,11 @@ class NordVPNManager:
             logger.info(f"🔑 Attempting login with token: {token[:10]}...")
             
             # Use --persist-token to save the token
+            # Send "n" to refuse data collection and avoid interactive prompt
             result = subprocess.run(
                 ['nordvpn', 'login', '--token', token, '--persist-token'],
-                capture_output=True, text=True, timeout=30
+                input="n\n",  # Automatically refuse data collection
+                capture_output=True, text=True, timeout=60  # Increased timeout
             )
             
             logger.info(f"Login returncode: {result.returncode}")
@@ -263,6 +265,23 @@ class NordVPNManager:
             logger.error(f"Disconnect error: {e}")
             return False, f"Disconnect error: {str(e)}"
     
+    def logout_preserve_token(self):
+        """Logout preserving token for future use"""
+        try:
+            result = subprocess.run(['nordvpn', 'logout', '--persist-token'], capture_output=True, text=True, timeout=30)
+            
+            if result.returncode == 0:
+                self.is_connected = False
+                self.current_location = ""
+                logger.info("✅ VPN logged out with token preservation")
+                return True, "Logged out (token preserved)"
+            else:
+                return False, f"Logout failed: {result.stderr}"
+                
+        except Exception as e:
+            logger.error(f"Logout error: {e}")
+            return False, f"Logout error: {str(e)}"
+    
     def get_status(self):
         """Get VPN status"""
         try:
@@ -308,13 +327,15 @@ class AVStreamer:
             
             pipeline = [
                 'gst-launch-1.0', '-v',
-                'ximagesrc', 'display-name=:99', 'use-damage=false',
-                '!', 'video/x-raw,framerate=30/1',
-                '!', 'videoscale',
+                'ximagesrc', 'display-name=:99', 'use-damage=false', 'show-pointer=false',
+                '!', 'video/x-raw,framerate=60/1',
+                '!', 'videoscale', 'method=1',
                 '!', 'video/x-raw,width=1920,height=1080',
                 '!', 'videoconvert',
                 '!', 'x264enc', 
-                'bitrate=2000', 'tune=zerolatency', 'speed-preset=ultrafast',
+                'bitrate=4000', 'tune=zerolatency', 'speed-preset=veryfast', 
+                'key-int-max=60', 'bframes=0', 'cabac=false', 'dct8x8=false',
+                'ref=1', 'qp-min=10', 'qp-max=30', 'threads=4',
                 '!', 'mpegtsmux',
                 '!', 'srtsink', 
                 f'uri={self.srt_url}?mode=caller&latency=200'
@@ -386,6 +407,13 @@ class StreamVaultHandler(BaseHTTPRequestHandler):
                 "stream_active": self.streamer.is_streaming,
                 "srt_url": self.streamer.srt_url
             })
+        elif self.path == '/vpn/status':
+            success, connected, location = self.vpn.get_status()
+            self.send_json_response({
+                "success": success,
+                "connected": connected,
+                "location": location
+            })
         else:
             self.send_error(404)
     
@@ -435,10 +463,13 @@ class StreamVaultHandler(BaseHTTPRequestHandler):
         elif self.path == '/config/clear_token':
             logout = data.get('logout', True)
             if logout:
-                self.vpn.disconnect_vpn()
+                # Use logout with persist-token to preserve token for future use
+                success, message = self.vpn.logout_preserve_token()
+                if not success:
+                    logger.warning(f"Logout failed: {message}, proceeding anyway")
             self.config.set("nordvpn.token", "")
             self.config.set("nordvpn.auto_login", False)
-            self.send_json_response({"success": True, "message": "Token cleared"})
+            self.send_json_response({"success": True, "message": "Token cleared (preserved for reuse)"})
             
         else:
             self.send_error(404)

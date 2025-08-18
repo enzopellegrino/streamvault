@@ -2,14 +2,13 @@ version: '3.8'
 
 services:
   streamvault:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: streamvault-selenium
+    image: streamvault:optimized
+    container_name: streamvault-pro
     ports:
       - "8888:8888"  # Porta SRT
       - "8080:8080"  # Pannello controllo web StreamVault
-      - "5904:5900"  # VNC web interface (Firefox)
+      - "5904:5900"  # VNC diretto
+      - "7900:7900"  # noVNC web interface
       - "4444:4444"  # Selenium Grid
     environment:
       - DISPLAY=:99
@@ -24,6 +23,10 @@ services:
       - /dev/net/tun  # Tunnel device per VPN
     shm_size: 2gb  # Memoria condivisa per Chrome
     restart: unless-stopped
+    volumes:
+      - ./data:/app/data  # Dati persistenti StreamVault
+      - ./nordvpn-data:/var/lib/nordvpn  # Dati persistenti NordVPN (token, config)
+      - ./nordvpn-data:/home/seluser/.config/nordvpn  # Config utente NordVPN
     
   # Servizio opzionale per test SRT
   srt-receiver:
